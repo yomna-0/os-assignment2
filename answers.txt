@@ -1,0 +1,73 @@
+Assignment 2 - Basic forks and C style development
+Course: CSE233 Operating Systems
+
+=== Exercise 1: process_creation.c (fork) ===
+The program calls fork(), which creates a new process (the child) as a copy
+of the calling process (the parent). fork() returns a different value in each:
+  - 0 in the child process
+  - the child's PID (a positive number) in the parent process
+  - -1 if the fork failed
+The if/else-if/else checks this value, so the child prints "This is the child
+process" and the parent prints "This is the parent process", each with its own
+PID from getpid(). The order of the two lines can vary, because the OS
+scheduler decides which process runs first.
+
+=== Exercise 2: Starting a process in the background ===
+"sleep 300 &" starts the sleep command (waits 300 seconds) in the background.
+The & operator returns the terminal to the user immediately instead of waiting.
+"jobs" lists the background jobs of the current shell, e.g. "[1]+ Running
+sleep 300 &".
+
+=== Exercise 3: Stopping a process ===
+"ps aux | grep sleep" lists the processes and filters the lines containing
+"sleep", which shows the PID of the sleep process (second column).
+"kill <PID>" sends the SIGTERM signal and asks the process to terminate.
+Running "ps aux | grep sleep" again shows that the sleep 300 process is gone.
+
+=== Exercise 4: Pausing and resuming a process ===
+"kill -STOP <PID>" sends SIGSTOP, which pauses the process. In ps its state
+(STAT column) changes to T (stopped).
+"kill -CONT <PID>" sends SIGCONT, which resumes the process. Its state returns
+to S (sleeping).
+
+=== Exercise 5: file1.c, file2.c (role of the linker) ===
+file1.c defines the function hello(), which prints "Hello from file1!".
+file2.c declares hello() (a prototype) and calls it from main(), but does not
+define it. Each file is compiled separately into an object file, and the
+linker then connects the call to hello() in file2.o with the definition in
+file1.o to produce one executable (output_program).
+Modification task: I changed the message in file1.c, recompiled both files
+with gcc file1.c file2.c -o output_program, and the new message was printed.
+This shows that the linker resolves the call to the current definition of
+hello() each time we link.
+
+=== Exercise 6: simple_program.c (role of the loader) ===
+A simple program that prints one message. "ldd simple_program" lists the
+shared libraries it needs at run time:
+  - linux-vdso.so.1 : a virtual library provided by the kernel
+  - libc.so.6       : the C standard library (contains printf)
+  - ld-linux-x86-64.so.2 : the dynamic loader/linker itself
+These libraries are loaded into memory when the program starts.
+
+=== What is the job of the Linker? ===
+The linker takes one or more object files (.o) produced by the compiler,
+together with libraries, and combines them into a single executable file.
+Its main jobs:
+  1. Symbol resolution: connect each use of a function or variable (like
+     hello() in file2.c) to its definition in another file or library.
+  2. Relocation: assign final addresses to code and data sections and fix
+     the references accordingly.
+  3. Report errors such as "undefined reference" when a definition is missing.
+  4. Link static libraries into the executable, and record the dependency on
+     shared libraries for dynamic linking.
+
+=== What is the job of the Loader? ===
+The loader is the part of the operating system that runs when we execute a
+program. Its main jobs:
+  1. Read the executable file from disk and check its format (ELF on Linux).
+  2. Create the process's address space and copy/map the code and data
+     segments into memory.
+  3. Load the shared libraries the program needs (such as libc.so.6) and
+     resolve their symbols (dynamic linking).
+  4. Set up the stack and then jump to the program's entry point so
+     execution begins.
