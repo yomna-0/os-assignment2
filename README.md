@@ -63,6 +63,10 @@ make clean
 | `Makefile` | Builds and runs the examples |
 | `answers.txt` | Explanations and answers |
 
+## Screenshots
+
+Screenshots of compiling and running the programs are in the `screenshots/` folder.
+
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file.
